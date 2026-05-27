@@ -1,0 +1,1192 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SC Study — 情報安全確保支援士</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:    #f5f4f0;
+  --bg2:   #eceae4;
+  --bg3:   #e2dfd8;
+  --card:  #faf9f7;
+  --ink:   #1a1917;
+  --ink2:  #4a4845;
+  --ink3:  #8a8784;
+  --line:  rgba(26,25,23,0.1);
+  --line2: rgba(26,25,23,0.18);
+  --red:   #c0392b;
+  --amber: #b7600a;
+  --blue:  #1a5fa8;
+  --green: #1e7a44;
+  --purple:#5b3fa8;
+  --mono:  'DM Mono', monospace;
+  --sans:  'Noto Sans JP', sans-serif;
+  --r:     8px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: var(--sans);
+  background: var(--bg);
+  color: var(--ink);
+  min-height: 100vh;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* ── Layout ── */
+.shell { display: flex; height: 100vh; overflow: hidden; }
+.sidebar {
+  width: 220px; flex-shrink: 0;
+  background: var(--card);
+  border-right: 1px solid var(--line2);
+  display: flex; flex-direction: column;
+  overflow-y: auto;
+}
+.main { flex: 1; overflow-y: auto; }
+
+/* ── Sidebar ── */
+.logo {
+  padding: 20px 18px 16px;
+  border-bottom: 1px solid var(--line);
+}
+.logo-mark {
+  font-family: var(--mono);
+  font-size: 13px; font-weight: 500;
+  letter-spacing: 0.05em;
+  color: var(--ink);
+}
+.logo-sub { font-size: 10px; color: var(--ink3); margin-top: 1px; }
+
+.nav { padding: 10px 8px; flex: 1; }
+.nav-item {
+  display: flex; align-items: center; gap: 9px;
+  padding: 8px 10px; border-radius: 6px;
+  cursor: pointer; color: var(--ink2);
+  font-size: 13px; transition: all 0.12s;
+  border: 1px solid transparent;
+  margin-bottom: 2px;
+}
+.nav-item:hover { background: var(--bg2); color: var(--ink); }
+.nav-item.active {
+  background: var(--ink); color: var(--card);
+}
+.nav-item svg { flex-shrink: 0; }
+
+.sidebar-stats {
+  margin: 8px 12px 16px;
+  padding: 12px;
+  background: var(--bg2);
+  border-radius: var(--r);
+  border: 1px solid var(--line);
+}
+.stat-row { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+.stat-label { font-size: 10px; color: var(--ink3); font-family: var(--mono); }
+.stat-val { font-size: 18px; font-weight: 500; font-family: var(--mono); }
+.due-badge {
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--red); color: #fff;
+  border-radius: 10px; font-size: 10px;
+  font-family: var(--mono); padding: 1px 7px;
+  font-weight: 500;
+}
+.mini-bar { height: 3px; background: var(--bg3); border-radius: 2px; overflow: hidden; margin-top: 2px; }
+.mini-bar-fill { height: 100%; background: var(--ink); border-radius: 2px; transition: width 0.4s; }
+
+/* ── Page header ── */
+.page-head {
+  padding: 22px 28px 18px;
+  border-bottom: 1px solid var(--line);
+  display: flex; align-items: flex-start; justify-content: space-between;
+  flex-shrink: 0; background: var(--card);
+  position: sticky; top: 0; z-index: 10;
+}
+.page-title { font-size: 17px; font-weight: 500; }
+.page-sub { font-size: 11px; color: var(--ink3); margin-top: 2px; }
+
+/* ── Panels ── */
+.panel { display: none; padding: 22px 28px; }
+.panel.active { display: block; }
+
+/* ── Today / Home ── */
+.today-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 10px; margin-bottom: 24px;
+}
+.stat-card {
+  background: var(--card); border: 1px solid var(--line2);
+  border-radius: var(--r); padding: 16px 18px;
+}
+.sc-label { font-size: 10px; color: var(--ink3); font-family: var(--mono); margin-bottom: 6px; }
+.sc-num { font-size: 32px; font-weight: 300; font-family: var(--mono); line-height: 1; }
+.sc-sub { font-size: 11px; color: var(--ink3); margin-top: 4px; }
+
+.section-head {
+  font-size: 11px; font-family: var(--mono); color: var(--ink3);
+  text-transform: uppercase; letter-spacing: 0.1em;
+  margin: 20px 0 10px; padding-bottom: 6px;
+  border-bottom: 1px solid var(--line);
+}
+.due-card-list { display: flex; flex-direction: column; gap: 8px; }
+.due-card {
+  background: var(--card); border: 1px solid var(--line2);
+  border-radius: var(--r); padding: 12px 16px;
+  display: flex; align-items: center; gap: 14px;
+  cursor: pointer; transition: all 0.12s;
+}
+.due-card:hover { border-color: var(--ink); }
+.due-card-term { font-size: 14px; font-weight: 500; flex: 1; }
+.due-card-chapter { font-size: 11px; color: var(--ink3); }
+.due-chip {
+  font-size: 10px; font-family: var(--mono);
+  padding: 3px 8px; border-radius: 4px;
+  border: 1px solid var(--line2);
+}
+.chip-overdue { background: #fef2f2; color: var(--red); border-color: rgba(192,57,43,0.2); }
+.chip-today { background: #fff7ed; color: var(--amber); border-color: rgba(183,96,10,0.2); }
+.chip-new { background: #f0f9ff; color: var(--blue); border-color: rgba(26,95,168,0.2); }
+
+/* ── Flashcard ── */
+.fc-wrap {
+  max-width: 560px; margin: 0 auto;
+}
+.fc-progress-row {
+  display: flex; align-items: center; gap: 12px; margin-bottom: 20px;
+}
+.fc-count { font-size: 12px; font-family: var(--mono); color: var(--ink3); }
+.fc-bar-wrap { flex: 1; height: 3px; background: var(--bg3); border-radius: 2px; }
+.fc-bar-fill { height: 100%; background: var(--ink); border-radius: 2px; transition: width 0.3s; }
+
+.flashcard {
+  perspective: 1000px; height: 260px; margin-bottom: 20px; cursor: pointer;
+}
+.fc-inner {
+  width: 100%; height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.45s cubic-bezier(.4,0,.2,1);
+  position: relative;
+}
+.flashcard.flipped .fc-inner { transform: rotateY(180deg); }
+.fc-face {
+  position: absolute; inset: 0;
+  backface-visibility: hidden;
+  background: var(--card);
+  border: 1.5px solid var(--line2);
+  border-radius: 12px;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  padding: 28px;
+  text-align: center;
+}
+.fc-back { transform: rotateY(180deg); }
+.fc-label { font-size: 10px; font-family: var(--mono); color: var(--ink3); margin-bottom: 14px; letter-spacing: 0.1em; }
+.fc-term { font-size: 22px; font-weight: 500; line-height: 1.4; }
+.fc-en { font-size: 12px; color: var(--ink3); margin-top: 6px; font-family: var(--mono); }
+.fc-def { font-size: 13px; color: var(--ink2); line-height: 1.8; }
+.fc-hint { font-size: 11px; color: var(--ink3); margin-top: 16px; }
+
+.fc-rating {
+  display: flex; gap: 8px; margin-bottom: 24px;
+}
+.rating-btn {
+  flex: 1; padding: 10px 8px;
+  border-radius: var(--r); border: 1.5px solid var(--line2);
+  background: var(--card); cursor: pointer;
+  font-family: var(--sans); font-size: 12px;
+  text-align: center; transition: all 0.12s;
+}
+.rating-btn:hover { transform: translateY(-1px); }
+.r-again { border-color: rgba(192,57,43,0.3); }
+.r-again:hover { background: #fef2f2; border-color: var(--red); color: var(--red); }
+.r-hard  { border-color: rgba(183,96,10,0.3); }
+.r-hard:hover  { background: #fff7ed; border-color: var(--amber); color: var(--amber); }
+.r-good  { border-color: rgba(26,95,168,0.3); }
+.r-good:hover  { background: #f0f9ff; border-color: var(--blue); color: var(--blue); }
+.r-easy  { border-color: rgba(30,122,68,0.3); }
+.r-easy:hover  { background: #f0fdf4; border-color: var(--green); color: var(--green); }
+.rating-lbl { font-weight: 500; }
+.rating-days { font-size: 10px; color: var(--ink3); margin-top: 2px; font-family: var(--mono); }
+
+.fc-controls { display: flex; gap: 8px; justify-content: center; }
+.btn-outline {
+  padding: 8px 18px; border-radius: 6px;
+  border: 1px solid var(--line2); background: transparent;
+  color: var(--ink2); font-size: 12px; cursor: pointer;
+  font-family: var(--sans); transition: all 0.12s;
+}
+.btn-outline:hover { border-color: var(--ink); color: var(--ink); background: var(--bg2); }
+.btn-solid {
+  padding: 8px 18px; border-radius: 6px;
+  border: 1px solid var(--ink); background: var(--ink);
+  color: var(--card); font-size: 12px; cursor: pointer;
+  font-family: var(--sans); transition: all 0.12s;
+}
+.btn-solid:hover { opacity: 0.85; }
+
+.fc-done {
+  text-align: center; padding: 40px 20px;
+  background: var(--card); border: 1px solid var(--line2);
+  border-radius: 12px;
+}
+.fc-done-title { font-size: 20px; font-weight: 500; margin-bottom: 8px; }
+.fc-done-sub { font-size: 13px; color: var(--ink3); margin-bottom: 24px; }
+.fc-score { display: flex; gap: 24px; justify-content: center; margin-bottom: 24px; }
+.fc-score-item { text-align: center; }
+.fc-score-num { font-size: 28px; font-family: var(--mono); font-weight: 300; }
+.fc-score-lbl { font-size: 11px; color: var(--ink3); }
+
+/* ── Cards list ── */
+.cards-toolbar {
+  display: flex; gap: 8px; align-items: center;
+  margin-bottom: 14px; flex-wrap: wrap;
+}
+.search-input {
+  flex: 1; min-width: 180px;
+  padding: 7px 12px; border-radius: 6px;
+  border: 1px solid var(--line2); background: var(--card);
+  font-family: var(--sans); font-size: 13px; color: var(--ink);
+  outline: none; transition: border-color 0.15s;
+}
+.search-input:focus { border-color: var(--ink); }
+.search-input::placeholder { color: var(--ink3); }
+.btn-primary {
+  padding: 7px 14px; border-radius: 6px;
+  border: 1px solid var(--ink); background: var(--ink);
+  color: var(--card); font-size: 12px; cursor: pointer;
+  font-family: var(--sans); transition: opacity 0.12s; white-space: nowrap;
+}
+.btn-primary:hover { opacity: 0.8; }
+
+.tag-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+.tag-chip {
+  padding: 3px 10px; border-radius: 12px;
+  border: 1px solid var(--line2); background: transparent;
+  font-size: 11px; font-family: var(--mono); color: var(--ink3);
+  cursor: pointer; transition: all 0.12s;
+}
+.tag-chip:hover, .tag-chip.on { border-color: var(--ink); color: var(--ink); background: var(--bg2); }
+
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 10px;
+}
+.term-card {
+  background: var(--card); border: 1px solid var(--line2);
+  border-radius: var(--r); padding: 14px 16px;
+  position: relative; transition: border-color 0.12s;
+}
+.term-card:hover { border-color: var(--ink3); }
+.tc-name { font-size: 15px; font-weight: 500; padding-right: 48px; margin-bottom: 3px; }
+.tc-en { font-size: 11px; color: var(--ink3); font-family: var(--mono); margin-bottom: 8px; }
+.tc-def { font-size: 12px; color: var(--ink2); line-height: 1.75; }
+.tc-tags { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 10px; }
+.tc-tag {
+  font-size: 10px; padding: 2px 7px;
+  background: var(--bg2); border-radius: 10px; color: var(--ink3);
+  font-family: var(--mono);
+}
+.tc-due {
+  font-size: 10px; font-family: var(--mono);
+  padding: 2px 7px; border-radius: 4px;
+  margin-top: 8px; display: inline-block;
+}
+.tc-actions {
+  position: absolute; top: 10px; right: 10px;
+  display: flex; gap: 4px;
+}
+.ic-btn {
+  width: 26px; height: 26px; border-radius: 5px;
+  display: flex; align-items: center; justify-content: center;
+  border: 1px solid transparent; background: transparent;
+  cursor: pointer; color: var(--ink3); font-size: 13px;
+  transition: all 0.12s;
+}
+.ic-btn:hover { background: var(--bg2); border-color: var(--line2); color: var(--ink); }
+
+/* ── Progress ── */
+.chapter-list { display: flex; flex-direction: column; gap: 8px; }
+.chapter-card {
+  background: var(--card); border: 1px solid var(--line2);
+  border-radius: var(--r); overflow: hidden;
+}
+.ch-head {
+  display: flex; align-items: center; gap: 12px;
+  padding: 11px 14px; cursor: pointer; user-select: none;
+}
+.ch-check {
+  width: 18px; height: 18px; border-radius: 4px;
+  border: 1.5px solid var(--ink3);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; cursor: pointer; transition: all 0.15s;
+}
+.ch-check.on { background: var(--ink); border-color: var(--ink); }
+.ch-check.on::after { content: '✓'; color: var(--card); font-size: 11px; font-weight: 700; }
+.ch-title { flex: 1; font-size: 13px; font-weight: 500; }
+.ch-meta { font-size: 11px; color: var(--ink3); font-family: var(--mono); }
+.ch-arrow { font-size: 9px; color: var(--ink3); transition: transform 0.2s; }
+.chapter-card.open .ch-arrow { transform: rotate(90deg); }
+
+.sec-list { display: none; padding: 0 14px 10px; }
+.chapter-card.open .sec-list { display: block; }
+.sec-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 7px 0; border-top: 1px solid var(--line);
+  font-size: 12px; color: var(--ink2);
+}
+.sec-check {
+  width: 14px; height: 14px; border-radius: 3px;
+  border: 1px solid var(--ink3); flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; transition: all 0.15s;
+}
+.sec-check.on { background: var(--ink); border-color: var(--ink); }
+.sec-check.on::after { content: '✓'; color: var(--card); font-size: 9px; font-weight: 700; }
+.sec-name { flex: 1; }
+.u-badge {
+  font-size: 10px; padding: 1px 7px; border-radius: 4px;
+  font-family: var(--mono); border: 1px solid transparent;
+}
+.u1 { background: #fef2f2; color: var(--red);    border-color: rgba(192,57,43,.2); }
+.u2 { background: #fff7ed; color: var(--amber);  border-color: rgba(183,96,10,.2); }
+.u3 { background: #f0f9ff; color: var(--blue);   border-color: rgba(26,95,168,.2); }
+.u4 { background: #f0fdf4; color: var(--green);  border-color: rgba(30,122,68,.2); }
+.u5 { background: #f5f3ff; color: var(--purple); border-color: rgba(91,63,168,.2); }
+.btn-mini {
+  padding: 2px 8px; border-radius: 4px;
+  border: 1px solid var(--line2); background: transparent;
+  color: var(--ink3); font-size: 10px; cursor: pointer;
+  font-family: var(--mono); transition: all 0.12s;
+}
+.btn-mini:hover { border-color: var(--ink3); color: var(--ink); }
+
+/* ── Modal ── */
+.overlay {
+  display: none; position: fixed; inset: 0;
+  background: rgba(26,25,23,.45); z-index: 100;
+  align-items: center; justify-content: center;
+  backdrop-filter: blur(2px);
+}
+.overlay.open { display: flex; }
+.modal {
+  background: var(--card); border: 1px solid var(--line2);
+  border-radius: 12px; padding: 24px;
+  width: 90%; max-width: 500px; max-height: 85vh; overflow-y: auto;
+}
+.modal h3 { font-size: 15px; font-weight: 500; margin-bottom: 16px; }
+.field { margin-bottom: 13px; }
+.field-label { font-size: 11px; color: var(--ink3); font-family: var(--mono); margin-bottom: 5px; }
+.field-input, .field-textarea {
+  width: 100%; padding: 8px 10px;
+  border: 1px solid var(--line2); border-radius: 6px;
+  background: var(--bg); font-family: var(--sans); font-size: 13px;
+  color: var(--ink); outline: none; transition: border-color 0.15s;
+}
+.field-input:focus, .field-textarea:focus { border-color: var(--ink); }
+.field-textarea { resize: vertical; min-height: 90px; line-height: 1.7; }
+.modal-btns { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; }
+.btn-cancel {
+  padding: 7px 14px; border-radius: 6px;
+  border: 1px solid var(--line2); background: transparent;
+  color: var(--ink2); font-size: 12px; cursor: pointer; font-family: var(--sans);
+}
+.btn-cancel:hover { border-color: var(--ink3); }
+
+/* understand picker */
+.u-grid { display: flex; gap: 7px; }
+.u-opt {
+  flex: 1; padding: 10px 6px; border-radius: 7px;
+  border: 1.5px solid var(--line2); background: transparent;
+  cursor: pointer; text-align: center; font-size: 11px;
+  font-family: var(--sans); transition: all 0.12s; color: var(--ink2);
+}
+.u-opt .num { font-size: 20px; font-family: var(--mono); font-weight: 300; }
+.u-opt.sel { border-width: 2px; }
+.u-opt.s1.sel { border-color: var(--red);    background: #fef2f2; color: var(--red); }
+.u-opt.s2.sel { border-color: var(--amber);  background: #fff7ed; color: var(--amber); }
+.u-opt.s3.sel { border-color: var(--blue);   background: #f0f9ff; color: var(--blue); }
+.u-opt.s4.sel { border-color: var(--green);  background: #f0fdf4; color: var(--green); }
+.u-opt.s5.sel { border-color: var(--purple); background: #f5f3ff; color: var(--purple); }
+
+/* clipboard helper */
+.copy-block {
+  background: var(--bg2); border: 1px solid var(--line);
+  border-radius: 6px; padding: 12px 14px;
+  font-size: 12px; font-family: var(--mono);
+  color: var(--ink2); margin-top: 8px; line-height: 1.8;
+  white-space: pre-wrap; word-break: break-all;
+}
+.copy-hint { font-size: 11px; color: var(--ink3); margin-top: 6px; }
+
+/* empty state */
+.empty { text-align: center; padding: 48px 20px; color: var(--ink3); font-size: 13px; }
+
+/* scrollbar */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-thumb { background: var(--bg3); border-radius: 2px; }
+
+/* responsive */
+@media (max-width: 600px) {
+  .sidebar { width: 50px; }
+  .logo-mark, .logo-sub, .nav-item span, .sidebar-stats { display: none; }
+  .nav-item { justify-content: center; padding: 10px; }
+  .panel { padding: 14px 16px; }
+  .page-head { padding: 14px 16px; }
+}
+</style>
+</head>
+<body>
+
+<div class="shell">
+<!-- ── Sidebar ── -->
+<aside class="sidebar">
+  <div class="logo">
+    <div class="logo-mark">SC_STUDY</div>
+    <div class="logo-sub">情報安全確保支援士</div>
+  </div>
+  <nav class="nav">
+    <div class="nav-item active" onclick="go('home')">
+      <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <span>ホーム</span>
+    </div>
+    <div class="nav-item" onclick="go('review')">
+      <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+      <span>フラッシュカード</span>
+    </div>
+    <div class="nav-item" onclick="go('cards')">
+      <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+      <span>用語カード</span>
+    </div>
+    <div class="nav-item" onclick="go('progress')">
+      <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      <span>学習進捗</span>
+    </div>
+    <div class="nav-item" onclick="go('settings')">
+      <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+      <span>設定・同期</span>
+    </div>
+  </nav>
+  <div class="sidebar-stats">
+    <div class="stat-row">
+      <span class="stat-label">TODAY DUE</span>
+      <span class="due-badge" id="sb-due">0</span>
+    </div>
+    <div class="stat-row" style="margin-bottom:4px">
+      <span class="stat-label">PROGRESS</span>
+      <span class="stat-label" id="sb-prog">0%</span>
+    </div>
+    <div class="mini-bar"><div class="mini-bar-fill" id="sb-bar" style="width:0%"></div></div>
+  </div>
+</aside>
+
+<!-- ── Main ── -->
+<main class="main">
+  <!-- Home -->
+  <div class="page-head" id="head-home">
+    <div><div class="page-title">今日の学習</div><div class="page-sub" id="today-date"></div></div>
+  </div>
+  <div class="panel active" id="panel-home">
+    <div class="today-grid">
+      <div class="stat-card">
+        <div class="sc-label">復習待ち</div>
+        <div class="sc-num" id="h-due">0</div>
+        <div class="sc-sub">枚のカード</div>
+      </div>
+      <div class="stat-card">
+        <div class="sc-label">総カード数</div>
+        <div class="sc-num" id="h-total">0</div>
+        <div class="sc-sub">枚登録済み</div>
+      </div>
+      <div class="stat-card">
+        <div class="sc-label">学習進捗</div>
+        <div class="sc-num" id="h-prog">0%</div>
+        <div class="sc-sub">節にチェック済み</div>
+      </div>
+    </div>
+
+    <div id="home-due-section">
+      <div class="section-head">今日復習するカード</div>
+      <div class="due-card-list" id="due-list"></div>
+    </div>
+
+    <div class="section-head" style="margin-top:28px">用語を追加する（Claudeに説明を聞く手順）</div>
+    <div style="background:var(--card);border:1px solid var(--line2);border-radius:var(--r);padding:16px 18px;max-width:560px">
+      <div style="font-size:12px;color:var(--ink2);line-height:1.9;margin-bottom:12px">
+        1. 用語カードの <strong>「＋ 追加」</strong> をクリック<br>
+        2. 用語名だけ入力 → <strong>「Claudeに聞く」</strong> ボタンを押すとプロンプトが生成される<br>
+        3. このチャットにコピペ → 返ってきた説明を貼り付けて保存
+      </div>
+      <button class="btn-primary" onclick="go('cards')">用語カードへ →</button>
+    </div>
+  </div>
+
+  <!-- Flashcard review -->
+  <div class="page-head" id="head-review" style="display:none">
+    <div><div class="page-title">フラッシュカード</div><div class="page-sub">カードをタップして裏返す</div></div>
+    <div style="display:flex;gap:8px">
+      <button class="btn-outline" id="fc-mode-btn" onclick="toggleFCMode()">全カード</button>
+    </div>
+  </div>
+  <div class="panel" id="panel-review">
+    <div class="fc-wrap" id="fc-wrap"></div>
+  </div>
+
+  <!-- Cards -->
+  <div class="page-head" id="head-cards" style="display:none">
+    <div><div class="page-title">用語カード</div><div class="page-sub">用語を追加・管理する</div></div>
+    <button class="btn-primary" onclick="openAdd()">＋ 追加</button>
+  </div>
+  <div class="panel" id="panel-cards">
+    <div class="cards-toolbar">
+      <input class="search-input" id="card-search" placeholder="用語を検索..." oninput="renderCards()">
+    </div>
+    <div class="tag-row" id="tag-row"></div>
+    <div class="cards-grid" id="cards-grid"></div>
+  </div>
+
+  <!-- Progress -->
+  <div class="page-head" id="head-progress" style="display:none">
+    <div><div class="page-title">学習進捗</div><div class="page-sub">章・節の完了状況と理解度</div></div>
+  </div>
+  <div class="panel" id="panel-progress">
+    <div class="chapter-list" id="ch-list"></div>
+  </div>
+</main>
+</div>
+
+  <!-- Settings -->
+  <div class="page-head" id="head-settings" style="display:none">
+    <div><div class="page-title">設定・同期</div><div class="page-sub">GitHub Gistでデータを同期する</div></div>
+  </div>
+  <div class="panel" id="panel-settings">
+    <div style="max-width:520px">
+
+      <div class="section-head">GitHub Gist 同期設定</div>
+      <div style="background:var(--card);border:1px solid var(--line2);border-radius:var(--r);padding:18px;margin-bottom:16px">
+        <div class="field">
+          <div class="field-label">Personal Access Token（gistスコープ）</div>
+          <input class="field-input" id="cfg-token" type="password" placeholder="ghp_..." oninput="saveCfg()">
+          <div style="font-size:11px;color:var(--ink3);margin-top:4px">github.com → Settings → Developer settings → Personal access tokens → gistスコープのみ</div>
+        </div>
+        <div class="field">
+          <div class="field-label">Gist ID</div>
+          <input class="field-input" id="cfg-gist" placeholder="c06f9ab49fb7810ca8ecd6cf2100892d" oninput="saveCfg()">
+          <div style="font-size:11px;color:var(--ink3);margin-top:4px">gist.github.com/ユーザー名/<strong>ここの英数字</strong></div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;margin-top:4px">
+          <button class="btn-primary" onclick="syncDown()">↓ Gistから読み込む</button>
+          <button class="btn-outline" onclick="syncUp()">↑ Gistへ保存する</button>
+          <span id="sync-status" style="font-size:11px;color:var(--ink3);font-family:var(--mono)"></span>
+        </div>
+      </div>
+
+      <div class="section-head">自動同期</div>
+      <div style="background:var(--card);border:1px solid var(--line2);border-radius:var(--r);padding:18px;margin-bottom:16px">
+        <label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-size:13px">
+          <input type="checkbox" id="cfg-autosync" onchange="saveCfg()" style="width:16px;height:16px;cursor:pointer">
+          カード保存・理解度記録のたびに自動でGistへ保存する
+        </label>
+        <div style="font-size:11px;color:var(--ink3);margin-top:6px">オフにすると「↑ Gistへ保存」ボタンで手動同期できます</div>
+      </div>
+
+      <div class="section-head">使い方</div>
+      <div style="background:var(--card);border:1px solid var(--line2);border-radius:var(--r);padding:18px;font-size:12px;color:var(--ink2);line-height:2">
+        <strong>初回セットアップ</strong><br>
+        1. トークンとGist IDを入力して自動保存される<br>
+        2. 「↓ Gistから読み込む」で既存データを取得<br><br>
+        <strong>端末を切り替えるとき</strong><br>
+        1. 新しい端末でこのHTMLを開く<br>
+        2. 設定画面でトークンとGist IDを入力<br>
+        3. 「↓ Gistから読み込む」でデータが復元される<br><br>
+        <strong>データはlocalStorage + Gistの二重保存</strong><br>
+        ブラウザを閉じてもlocalStorageに残り、<br>別端末ではGistから読み込めます
+      </div>
+
+      <div class="section-head" style="margin-top:20px">データ管理</div>
+      <div style="background:var(--card);border:1px solid var(--line2);border-radius:var(--r);padding:18px">
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn-outline" onclick="exportData()">JSONエクスポート</button>
+          <button class="btn-outline" onclick="importData()">JSONインポート</button>
+        </div>
+        <div style="font-size:11px;color:var(--ink3);margin-top:8px">バックアップ用にローカルへJSON保存・読み込みができます</div>
+        <input type="file" id="import-file" accept=".json" style="display:none" onchange="doImport(event)">
+      </div>
+
+    </div>
+  </div>
+<div class="overlay" id="modal-card">
+  <div class="modal">
+    <h3 id="card-modal-title">用語カードを追加</h3>
+    <div class="field">
+      <div class="field-label">用語名 *</div>
+      <input class="field-input" id="f-name" placeholder="例: 公開鍵暗号">
+    </div>
+    <div class="field">
+      <div class="field-label">英語名（任意）</div>
+      <input class="field-input" id="f-en" placeholder="例: Public Key Cryptography">
+    </div>
+    <div class="field">
+      <div class="field-label">タグ（カンマ区切り）</div>
+      <input class="field-input" id="f-tags" placeholder="例: 暗号,認証">
+    </div>
+    <div class="field">
+      <div class="field-label">説明</div>
+      <textarea class="field-textarea" id="f-def" placeholder="Claudeから貼り付け、または直接入力..."></textarea>
+    </div>
+    <div id="claude-prompt-block" style="display:none">
+      <div class="field-label" style="margin-top:8px">▼ このチャットにコピペして説明を貰う</div>
+      <div class="copy-block" id="claude-prompt-text"></div>
+      <div class="copy-hint">コピー → チャットに貼付 → 返ってきた説明を上の「説明」欄に貼って保存</div>
+      <button class="btn-outline" style="margin-top:8px;font-size:11px" onclick="copyPrompt()">クリップボードにコピー</button>
+    </div>
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="closeModal('modal-card')">キャンセル</button>
+      <button class="btn-outline" onclick="showClaudePrompt()" id="ask-claude-btn">Claudeに聞く</button>
+      <button class="btn-primary" onclick="saveCard()">保存</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="modal-understand">
+  <div class="modal">
+    <h3>理解度を記録</h3>
+    <div style="font-size:12px;color:var(--ink3);margin-bottom:14px" id="u-sec-label"></div>
+    <div class="u-grid">
+      <button class="u-opt s1" data-u="1" onclick="selU(1)"><div class="num">1</div><div>まだ？</div></button>
+      <button class="u-opt s2" data-u="2" onclick="selU(2)"><div class="num">2</div><div>少し</div></button>
+      <button class="u-opt s3" data-u="3" onclick="selU(3)"><div class="num">3</div><div>だいたい</div></button>
+      <button class="u-opt s4" data-u="4" onclick="selU(4)"><div class="num">4</div><div>よく</div></button>
+      <button class="u-opt s5" data-u="5" onclick="selU(5)"><div class="num">5</div><div>完全</div></button>
+    </div>
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="closeModal('modal-understand')">キャンセル</button>
+      <button class="btn-primary" onclick="saveU()">保存</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─── DATA ───────────────────────────────────────────────
+const CHAPTERS = [
+  { id:'c1', title:'第1章 攻撃手法と脅威', sections:[
+    '1.1 情報セキュリティとは','1.2 リスク','1.3 脅威の種類',
+    '1.4 攻撃者','1.5 情報収集と共有','1.6 サイバー攻撃の手法',
+    '1.7 不正アクセス','1.8 バッファオーバーフロー','1.9 パスワード奪取',
+    '1.10 セッションハイジャック','1.11 盗聴','1.12 なりすまし',
+    '1.13 DoS攻撃','1.14 Webシステムへの攻撃','1.15 スクリプト攻撃',
+    '1.16 DNSキャッシュポイズニング','1.17 標的型攻撃','1.18 その他の攻撃手法',
+    '1.19 マルウェア','1.20 マルウェアへの対策'] },
+  { id:'c2', title:'第2章 セキュリティ対策技術', sections:[
+    '2.1 ファイアウォール','2.2 シングルサインオン','2.3 EAF',
+    '2.4 DMZ','2.5 リモートアクセス','2.6 VPN',
+    '2.7 IPsec','2.8 IDS','2.9 IPS',
+    '2.10 不正データの削除','2.11 プレースホルダ','2.12 RASIS',
+    '2.13 対障害設計','2.14 バックアップ','2.15 バックアップ技術',
+    '2.16 ネットワーク管理技術','2.17 セキュアOS','2.18 クラウドとモバイル',
+    '2.19 人的セキュリティ対策'] },
+  { id:'c3', title:'第3章 暗号・認証技術', sections:[
+    '3.1 セキュリティ技術の基本','3.2 暗号化の考え方','3.3 共通鍵暗号方式',
+    '3.4 公開鍵暗号方式','3.5 認証システム','3.6 ワンタイムパスワード',
+    '3.7 パスワード運用の注意','3.8 認証の強化方法','3.9 デジタル技術',
+    '3.10 PKI','3.11 認証サーバの構成','3.12 SSL/TLS',
+    '3.13 認証を省力化する技術','3.14 様々なシーンにおける認証','3.15 新しい認証方法'] },
+  { id:'c4', title:'第4章 セキュリティマネジメント', sections:[
+    '4.1 情報セキュリティポリシ','4.2 ISMSの運用','4.3 ISMS審査のプロセス',
+    '4.4 セキュリティシステムの実装','4.5 セキュリティシステムの運用','4.6 サービスマネジメント',
+    '4.7 セキュリティ教育','4.8 リスクマネジメント','4.9 取り組み方法の策定',
+    '4.10 リスク評価の実態','4.11 リスク対策','4.12 セキュリティインシデントへの対応',
+    '4.13 システム監査'] },
+  { id:'c5', title:'第5章 セキュアな開発技術', sections:[
+    '5.1 システム開発のプロセス','5.2 ソフトウェアのテスト','5.3 システム開発技術',
+    '5.4 C/C++','5.5 Java','5.6 ECMAScript'] },
+  { id:'c6', title:'第6章 ネットワーク基礎', sections:[
+    '6.1 ネットワーク基礎','6.2 TCP/IP','6.3 IPアドレス',
+    '6.4 ポート番号','6.5 物理層','6.6 データリンク層',
+    '6.7 ネットワーク層','6.8 ネットワーク機器','6.9 アドレス変換技術',
+    '6.10 DNS','6.11 メールプロトコル','6.12 HTTP・その他',
+    '6.13 無線LAN'] },
+  { id:'c7', title:'第7章 法律・ガイドライン', sections:[
+    '7.1 国際基準とISMS','7.2 国内のガイドライン','7.3 法令'] },
+];
+
+// SRS intervals (days) by rating
+const SRS = { again:1, hard:3, good:7, easy:14 };
+
+// ─── CONFIG (localStorageに別保存・トークンを守るため) ───
+let CFG = JSON.parse(localStorage.getItem('sc2_cfg') || '{}');
+if (!CFG.token)    CFG.token    = '';
+if (!CFG.gistId)   CFG.gistId   = 'c06f9ab49fb7810ca8ecd6cf2100892d';
+if (!CFG.autosync) CFG.autosync = false;
+function saveCfg() {
+  CFG.token    = document.getElementById('cfg-token').value.trim();
+  CFG.gistId   = document.getElementById('cfg-gist').value.trim();
+  CFG.autosync = document.getElementById('cfg-autosync').checked;
+  localStorage.setItem('sc2_cfg', JSON.stringify(CFG));
+}
+
+let D = JSON.parse(localStorage.getItem('sc2') || 'null') || { cards:[], sections:{} };
+let editId = null, uTarget = null, activeTag = '', fcMode = 'due', fcQueue = [], fcIdx = 0, fcFlipped = false, fcSession = {ok:0,ng:0};
+
+function save() {
+  localStorage.setItem('sc2', JSON.stringify(D));
+  if (CFG.autosync && CFG.token && CFG.gistId) syncUp(true);
+}
+
+// ─── GIST SYNC ───────────────────────────────────────────
+function syncStatus(msg, ok) {
+  const el = document.getElementById('sync-status');
+  if (!el) return;
+  el.textContent = msg;
+  el.style.color = ok === true ? 'var(--green)' : ok === false ? 'var(--red)' : 'var(--ink3)';
+}
+
+async function syncUp(silent = false) {
+  const token  = CFG.token  || (document.getElementById('cfg-token')?.value.trim());
+  const gistId = CFG.gistId || (document.getElementById('cfg-gist')?.value.trim());
+  if (!token || !gistId) {
+    if (!silent) syncStatus('トークンとGist IDを入力してください', false);
+    return;
+  }
+  if (!silent) syncStatus('保存中...', null);
+  try {
+    const res = await fetch(`https://api.github.com/gists/${gistId}`, {
+      method: 'PATCH',
+      headers: {
+        'Authorization': `token ${token}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        files: { 'sc_study_data.json': { content: JSON.stringify(D, null, 2) } }
+      })
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    if (!silent) syncStatus('✓ 保存しました ' + new Date().toLocaleTimeString('ja-JP'), true);
+  } catch(e) {
+    if (!silent) syncStatus('エラー: ' + e.message, false);
+  }
+}
+
+async function syncDown() {
+  const token  = CFG.token  || (document.getElementById('cfg-token')?.value.trim());
+  const gistId = CFG.gistId || (document.getElementById('cfg-gist')?.value.trim());
+  if (!token || !gistId) { syncStatus('トークンとGist IDを入力してください', false); return; }
+  syncStatus('読み込み中...', null);
+  try {
+    const res = await fetch(`https://api.github.com/gists/${gistId}`, {
+      headers: { 'Authorization': `token ${token}` }
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    const content = data.files?.['sc_study_data.json']?.content;
+    if (!content || content.trim() === '{}' || content.trim() === '') {
+      syncStatus('Gistにデータがまだありません', null); return;
+    }
+    const parsed = JSON.parse(content);
+    if (parsed.cards || parsed.sections) {
+      D = parsed;
+      localStorage.setItem('sc2', JSON.stringify(D));
+      syncStatus('✓ 読み込みました ' + new Date().toLocaleTimeString('ja-JP'), true);
+      renderHome(); updateSidebar();
+    } else {
+      syncStatus('データ形式が不正です', false);
+    }
+  } catch(e) {
+    syncStatus('エラー: ' + e.message, false);
+  }
+}
+
+// ─── JSON export/import ──────────────────────────────────
+function exportData() {
+  const blob = new Blob([JSON.stringify(D, null, 2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'sc_study_backup_' + today() + '.json';
+  a.click();
+}
+function importData() { document.getElementById('import-file').click(); }
+function doImport(e) {
+  const file = e.target.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const parsed = JSON.parse(ev.target.result);
+      if (!parsed.cards && !parsed.sections) { alert('形式が正しくありません'); return; }
+      if (!confirm('現在のデータを上書きしてインポートしますか？')) return;
+      D = parsed; save(); renderHome(); updateSidebar();
+      alert('インポートしました');
+    } catch { alert('JSONの読み込みに失敗しました'); }
+  };
+  reader.readAsText(file);
+}
+
+// ─── NAVIGATION ─────────────────────────────────────────
+const panels = ['home','review','cards','progress','settings'];
+function go(name) {
+  panels.forEach(p => {
+    document.getElementById('panel-'+p).classList.toggle('active', p===name);
+    const h = document.getElementById('head-'+p);
+    if (h) h.style.display = p===name ? 'flex' : 'none';
+  });
+  document.querySelectorAll('.nav-item').forEach(el => {
+    el.classList.toggle('active', el.getAttribute('onclick') === `go('${name}')`);
+  });
+  if (name==='home')     renderHome();
+  if (name==='review')   startFC();
+  if (name==='cards')    renderCards();
+  if (name==='progress') renderProgress();
+  if (name==='settings') renderSettings();
+  updateSidebar();
+}
+
+function renderSettings() {
+  document.getElementById('cfg-token').value    = CFG.token    || '';
+  document.getElementById('cfg-gist').value     = CFG.gistId   || '';
+  document.getElementById('cfg-autosync').checked = CFG.autosync || false;
+  syncStatus('', null);
+}
+
+// ─── DATE HELPERS ────────────────────────────────────────
+function today() { return new Date().toISOString().slice(0,10); }
+function addDays(d,n) {
+  const dt = new Date(d); dt.setDate(dt.getDate()+n);
+  return dt.toISOString().slice(0,10);
+}
+function isDue(card) { return !card.nextReview || card.nextReview <= today(); }
+function dueCount() { return D.cards.filter(isDue).length; }
+function progressPct() {
+  const all = CHAPTERS.flatMap(c=>c.sections.map((_,i)=>c.id+'_'+i));
+  const done = all.filter(id=>D.sections[id]?.done).length;
+  return all.length ? Math.round(done/all.length*100) : 0;
+}
+
+// ─── SIDEBAR ─────────────────────────────────────────────
+function updateSidebar() {
+  const due = dueCount();
+  document.getElementById('sb-due').textContent = due;
+  const p = progressPct();
+  document.getElementById('sb-prog').textContent = p+'%';
+  document.getElementById('sb-bar').style.width = p+'%';
+}
+
+// ─── HOME ────────────────────────────────────────────────
+function renderHome() {
+  const d = new Date();
+  document.getElementById('today-date').textContent =
+    d.toLocaleDateString('ja-JP',{year:'numeric',month:'long',day:'numeric',weekday:'long'});
+  document.getElementById('h-due').textContent = dueCount();
+  document.getElementById('h-total').textContent = D.cards.length;
+  document.getElementById('h-prog').textContent = progressPct()+'%';
+
+  const due = D.cards.filter(isDue).slice(0,6);
+  const list = document.getElementById('due-list');
+  if (!due.length) {
+    list.innerHTML = '<div class="empty">今日の復習はありません 🎉</div>';
+    return;
+  }
+  list.innerHTML = due.map(c => {
+    const isNew = !c.nextReview;
+    const overdue = c.nextReview && c.nextReview < today();
+    const cls = isNew?'chip-new':overdue?'chip-overdue':'chip-today';
+    const lbl = isNew?'NEW':overdue?'期限超過':'今日';
+    return `<div class="due-card" onclick="go('review')">
+      <div>
+        <div class="due-card-term">${c.name}</div>
+        <div class="due-card-chapter">${(c.tags||[]).join(', ')||'タグなし'}</div>
+      </div>
+      <span class="due-chip ${cls}">${lbl}</span>
+    </div>`;
+  }).join('');
+}
+
+// ─── FLASHCARD ───────────────────────────────────────────
+let fcModeLabel = '復習のみ';
+function toggleFCMode() {
+  fcMode = fcMode==='due' ? 'all' : 'due';
+  fcModeLabel = fcMode==='due' ? '復習のみ' : '全カード';
+  document.getElementById('fc-mode-btn').textContent = fcModeLabel;
+  startFC();
+}
+function startFC() {
+  fcQueue = fcMode==='due' ? D.cards.filter(isDue) : [...D.cards];
+  // shuffle
+  for (let i=fcQueue.length-1;i>0;i--) {
+    const j=Math.floor(Math.random()*(i+1));
+    [fcQueue[i],fcQueue[j]]=[fcQueue[j],fcQueue[i]];
+  }
+  fcIdx=0; fcFlipped=false;
+  fcSession={ok:0,ng:0};
+  renderFC();
+}
+function renderFC() {
+  const wrap = document.getElementById('fc-wrap');
+  if (!D.cards.length) {
+    wrap.innerHTML = '<div class="empty">まず用語カードを追加してください</div>';
+    return;
+  }
+  if (!fcQueue.length) {
+    wrap.innerHTML = '<div class="empty">復習するカードがありません。<br>右上のボタンで「全カード」に切り替えて練習できます。</div>';
+    return;
+  }
+  if (fcIdx >= fcQueue.length) { renderFCDone(); return; }
+  const card = fcQueue[fcIdx];
+  const pct = Math.round(fcIdx/fcQueue.length*100);
+  wrap.innerHTML = `
+    <div class="fc-progress-row">
+      <span class="fc-count">${fcIdx+1} / ${fcQueue.length}</span>
+      <div class="fc-bar-wrap"><div class="fc-bar-fill" style="width:${pct}%"></div></div>
+    </div>
+    <div class="flashcard" id="fc-card" onclick="flipCard()">
+      <div class="fc-inner">
+        <div class="fc-face fc-front">
+          <div class="fc-label">TERM</div>
+          <div class="fc-term">${card.name}</div>
+          ${card.en ? `<div class="fc-en">${card.en}</div>` : ''}
+          <div class="fc-hint">タップして裏返す</div>
+        </div>
+        <div class="fc-face fc-back">
+          <div class="fc-label">ANSWER</div>
+          <div class="fc-def">${card.def || '（説明未登録）'}</div>
+        </div>
+      </div>
+    </div>
+    <div class="fc-rating" id="fc-rating" style="display:none">
+      <button class="rating-btn r-again" onclick="rate('again')">
+        <div class="rating-lbl">もう一度</div>
+        <div class="rating-days">明日</div>
+      </button>
+      <button class="rating-btn r-hard" onclick="rate('hard')">
+        <div class="rating-lbl">難しい</div>
+        <div class="rating-days">3日後</div>
+      </button>
+      <button class="rating-btn r-good" onclick="rate('good')">
+        <div class="rating-lbl">よし</div>
+        <div class="rating-days">7日後</div>
+      </button>
+      <button class="rating-btn r-easy" onclick="rate('easy')">
+        <div class="rating-lbl">簡単</div>
+        <div class="rating-days">14日後</div>
+      </button>
+    </div>
+    <div class="fc-controls">
+      <button class="btn-outline" onclick="fcIdx=Math.max(0,fcIdx-1);renderFC()">← 戻る</button>
+      <button class="btn-outline" onclick="fcIdx++;renderFC()">スキップ →</button>
+    </div>`;
+}
+function flipCard() {
+  const card = document.getElementById('fc-card');
+  fcFlipped = !fcFlipped;
+  card.classList.toggle('flipped', fcFlipped);
+  document.getElementById('fc-rating').style.display = fcFlipped ? 'flex' : 'none';
+}
+function rate(r) {
+  const card = fcQueue[fcIdx];
+  const ci = D.cards.findIndex(c=>c.id===card.id);
+  if (ci>=0) {
+    D.cards[ci].nextReview = addDays(today(), SRS[r]);
+    D.cards[ci].lastRating = r;
+  }
+  if (r==='again'||r==='hard') fcSession.ng++; else fcSession.ok++;
+  save();
+  fcIdx++; fcFlipped=false; renderFC();
+}
+function renderFCDone() {
+  const wrap = document.getElementById('fc-wrap');
+  wrap.innerHTML = `
+    <div class="fc-done">
+      <div class="fc-done-title">セッション完了！</div>
+      <div class="fc-done-sub">${fcQueue.length}枚のカードを復習しました</div>
+      <div class="fc-score">
+        <div class="fc-score-item">
+          <div class="fc-score-num" style="color:var(--green)">${fcSession.ok}</div>
+          <div class="fc-score-lbl">覚えた</div>
+        </div>
+        <div class="fc-score-item">
+          <div class="fc-score-num" style="color:var(--red)">${fcSession.ng}</div>
+          <div class="fc-score-lbl">要復習</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;justify-content:center">
+        <button class="btn-outline" onclick="startFC()">もう一度</button>
+        <button class="btn-solid" onclick="go('home')">ホームへ</button>
+      </div>
+    </div>`;
+  updateSidebar();
+}
+
+// ─── CARDS ───────────────────────────────────────────────
+function renderCards() {
+  const q = document.getElementById('card-search').value.toLowerCase();
+  let cards = D.cards;
+  if (q) cards = cards.filter(c=>
+    c.name.toLowerCase().includes(q)||
+    (c.en||'').toLowerCase().includes(q)||
+    (c.def||'').toLowerCase().includes(q)
+  );
+  if (activeTag) cards = cards.filter(c=>(c.tags||[]).includes(activeTag));
+
+  const allTags = [...new Set(D.cards.flatMap(c=>c.tags||[]))];
+  document.getElementById('tag-row').innerHTML = allTags.map(t=>
+    `<button class="tag-chip ${activeTag===t?'on':''}" onclick="setTag('${t}')">${t}</button>`
+  ).join('');
+
+  const grid = document.getElementById('cards-grid');
+  if (!cards.length) {
+    grid.innerHTML = '<div class="empty">カードがありません。「＋ 追加」から登録してください。</div>';
+    return;
+  }
+  grid.innerHTML = cards.map(c => {
+    const due = isDue(c);
+    const nr = c.nextReview;
+    const dueHtml = nr
+      ? `<span class="tc-due ${due?'chip-today':''}" style="${due?'background:#fff7ed;color:var(--amber)':'color:var(--ink3)'}">${due?'復習: 今日':'次回: '+nr}</span>`
+      : `<span class="tc-due chip-new">NEW</span>`;
+    return `<div class="term-card">
+      <div class="tc-actions">
+        <button class="ic-btn" onclick="openEdit('${c.id}')" title="編集">✎</button>
+        <button class="ic-btn" onclick="delCard('${c.id}')" title="削除">✕</button>
+      </div>
+      <div class="tc-name">${c.name}</div>
+      ${c.en ? `<div class="tc-en">${c.en}</div>` : ''}
+      <div class="tc-def">${c.def||'（説明未登録）'}</div>
+      <div class="tc-tags">${(c.tags||[]).map(t=>`<span class="tc-tag">${t}</span>`).join('')}</div>
+      ${dueHtml}
+    </div>`;
+  }).join('');
+}
+function setTag(t) { activeTag = activeTag===t?'':t; renderCards(); }
+function openAdd() {
+  editId=null;
+  document.getElementById('card-modal-title').textContent='用語カードを追加';
+  ['f-name','f-en','f-tags','f-def'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('claude-prompt-block').style.display='none';
+  document.getElementById('modal-card').classList.add('open');
+}
+function openEdit(id) {
+  const c = D.cards.find(x=>x.id===id);
+  if (!c) return;
+  editId=id;
+  document.getElementById('card-modal-title').textContent='カードを編集';
+  document.getElementById('f-name').value=c.name;
+  document.getElementById('f-en').value=c.en||'';
+  document.getElementById('f-tags').value=(c.tags||[]).join(',');
+  document.getElementById('f-def').value=c.def||'';
+  document.getElementById('claude-prompt-block').style.display='none';
+  document.getElementById('modal-card').classList.add('open');
+}
+function showClaudePrompt() {
+  const name = document.getElementById('f-name').value.trim();
+  if (!name) { document.getElementById('f-name').focus(); return; }
+  const prompt = `情報安全確保支援士試験の学習用に、以下の用語を説明してください。\n\n【用語】${name}\n\n要件：\n- 100〜150字程度の簡潔な説明\n- 試験に出るポイントを含める\n- 難しい言葉を使わず分かりやすく`;
+  document.getElementById('claude-prompt-text').textContent = prompt;
+  document.getElementById('claude-prompt-block').style.display='block';
+}
+function copyPrompt() {
+  const text = document.getElementById('claude-prompt-text').textContent;
+  navigator.clipboard.writeText(text).then(()=>alert('コピーしました！このチャットに貼り付けてください'));
+}
+function saveCard() {
+  const name = document.getElementById('f-name').value.trim();
+  if (!name) return;
+  const card = {
+    id: editId || Date.now().toString(),
+    name,
+    en: document.getElementById('f-en').value.trim(),
+    tags: document.getElementById('f-tags').value.split(',').map(s=>s.trim()).filter(Boolean),
+    def: document.getElementById('f-def').value.trim(),
+    nextReview: editId ? D.cards.find(c=>c.id===editId)?.nextReview : null,
+    lastRating: editId ? D.cards.find(c=>c.id===editId)?.lastRating : null,
+  };
+  if (editId) D.cards = D.cards.map(c=>c.id===editId?card:c);
+  else D.cards.push(card);
+  save(); closeModal('modal-card'); renderCards(); updateSidebar();
+}
+function delCard(id) {
+  if (!confirm('このカードを削除しますか？')) return;
+  D.cards = D.cards.filter(c=>c.id!==id);
+  save(); renderCards(); updateSidebar();
+}
+
+// ─── PROGRESS ────────────────────────────────────────────
+function renderProgress() {
+  const list = document.getElementById('ch-list');
+  list.innerHTML = CHAPTERS.map(ch => {
+    const secIds = ch.sections.map((_,i)=>ch.id+'_'+i);
+    const done = secIds.filter(id=>D.sections[id]?.done).length;
+    const allDone = done===secIds.length;
+    return `<div class="chapter-card" id="cc-${ch.id}">
+      <div class="ch-head" onclick="toggleCh('${ch.id}')">
+        <div class="ch-check ${allDone?'on':''}" onclick="toggleChAll('${ch.id}',event)"></div>
+        <div class="ch-title">${ch.title}</div>
+        <div class="ch-meta">${done}/${secIds.length}</div>
+        <div class="ch-arrow">▶</div>
+      </div>
+      <div class="sec-list">
+        ${ch.sections.map((s,i)=>{
+          const sid=ch.id+'_'+i;
+          const sec=D.sections[sid]||{};
+          const u=sec.understand||0;
+          return `<div class="sec-item">
+            <div class="sec-check ${sec.done?'on':''}" onclick="toggleSec('${sid}')"></div>
+            <div class="sec-name">${s}</div>
+            ${u?`<span class="u-badge u${u}">理解度${u}</span>`:''}
+            <button class="btn-mini" onclick="openU('${sid}','${s.replace(/'/g,"\\'")}')">記録</button>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>`;
+  }).join('');
+}
+function toggleCh(id) { document.getElementById('cc-'+id).classList.toggle('open'); }
+function toggleChAll(id,e) {
+  e.stopPropagation();
+  const ch = CHAPTERS.find(c=>c.id===id);
+  const ids = ch.sections.map((_,i)=>id+'_'+i);
+  const allDone = ids.every(sid=>D.sections[sid]?.done);
+  ids.forEach(sid=>{ if(!D.sections[sid])D.sections[sid]={}; D.sections[sid].done=!allDone; });
+  save(); renderProgress(); updateSidebar();
+}
+function toggleSec(sid) {
+  if(!D.sections[sid])D.sections[sid]={};
+  D.sections[sid].done=!D.sections[sid].done;
+  save(); renderProgress(); updateSidebar();
+}
+function openU(sid,name) {
+  uTarget=sid;
+  document.getElementById('u-sec-label').textContent=name;
+  const cur=D.sections[sid]?.understand||0;
+  document.querySelectorAll('.u-opt').forEach(b=>{
+    b.classList.remove('sel');
+    if(parseInt(b.dataset.u)===cur) b.classList.add('sel');
+  });
+  document.getElementById('modal-understand').classList.add('open');
+}
+function selU(n) {
+  document.querySelectorAll('.u-opt').forEach(b=>b.classList.remove('sel'));
+  document.querySelector(`.u-opt[data-u="${n}"]`).classList.add('sel');
+}
+function saveU() {
+  const sel=document.querySelector('.u-opt.sel');
+  if(sel&&uTarget){
+    if(!D.sections[uTarget])D.sections[uTarget]={};
+    D.sections[uTarget].understand=parseInt(sel.dataset.u);
+    save(); renderProgress();
+  }
+  closeModal('modal-understand');
+}
+
+// ─── MODAL ───────────────────────────────────────────────
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.overlay').forEach(m=>{
+  m.addEventListener('click',e=>{ if(e.target===m) m.classList.remove('open'); });
+});
+
+// ─── INIT ────────────────────────────────────────────────
+document.getElementById('panel-home').classList.add('active');
+document.getElementById('head-home').style.display='flex';
+renderHome();
+updateSidebar();
+</script>
+</body>
+</html>
